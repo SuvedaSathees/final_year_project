@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Leaf, Heart, ShoppingCart, Star } from 'lucide-react';
+import { Leaf, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Plant } from '@/lib/types';
@@ -15,7 +15,9 @@ export const PlantCard = ({ plant, index = 0 }: PlantCardProps) => {
   const { savedPlants, savePlant, removeSavedPlant } = useStore();
   const isSaved = savedPlants.includes(plant.id);
 
-  const toggleSave = () => {
+  const toggleSave = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     if (isSaved) {
       removeSavedPlant(plant.id);
     } else {
@@ -81,7 +83,7 @@ export const PlantCard = ({ plant, index = 0 }: PlantCardProps) => {
         </CardContent>
 
         <CardFooter className="p-4 pt-0">
-          <Link to={`/garden?plant=${plant.id}`} className="w-full">
+          <Link to={`/plant/${plant.id}`} className="w-full">
             <Button variant="outline" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
               <Leaf className="w-4 h-4 mr-2" />
               View in Garden
