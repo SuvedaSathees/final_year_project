@@ -286,29 +286,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured Plants */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="font-display text-3xl font-bold mb-2">Featured Plants</h2>
-              <p className="text-muted-foreground">Explore our curated collection of medicinal herbs</p>
-            </div>
-            <Link to="/garden">
-              <Button variant="outline">
-                View All
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </Link>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockPlants.slice(0, 3).map((plant, index) => (
-              <PlantCard key={plant.id} plant={plant} index={index} />
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* CTA Section */}
 
       {/* CTA Section */}
       <section className="py-20">
