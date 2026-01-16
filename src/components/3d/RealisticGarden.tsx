@@ -209,13 +209,16 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
   const [savedPlants, setSavedPlants] = useState<string[]>([]);
 
   // Map plant names to types
-  const plantTypeMap: Record<string, 'tulsi' | 'turmeric' | 'aloe' | 'neem' | 'brahmi' | 'ashwagandha'> = {
-    'Tulsi (Holy Basil)': 'tulsi',
-    'Turmeric': 'turmeric',
+  const plantTypeMap: Record<string, 'garlic' | 'amla' | 'cannabis' | 'aloe' | 'hibiscus' | 'lupine' | 'neem' | 'turmeric' | 'rosemary'> = {
+    'Garlic': 'garlic',
+    'Amla Tree': 'amla',
+    'Cannabis Plant': 'cannabis',
     'Aloe Vera': 'aloe',
-    'Neem': 'neem',
-    'Brahmi': 'brahmi',
-    'Ashwagandha': 'ashwagandha',
+    'Hibiscus': 'hibiscus',
+    'Lupine': 'lupine',
+    'Neem Tree': 'neem',
+    'Turmeric Plant': 'turmeric',
+    'Rosemary': 'rosemary',
   };
 
   // Arrange plants in a circle
@@ -267,9 +270,9 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
           <GardenBed />
 
           {/* Plants arranged in circle */}
-          {plants.slice(0, 6).map((plant, index) => {
-            const position = getPlantPosition(index, 6);
-            const plantType = plantTypeMap[plant.name] || 'tulsi';
+          {plants.slice(0, 9).map((plant, index) => {
+            const position = getPlantPosition(index, 9);
+            const plantType = plantTypeMap[plant.name] || 'aloe';
             
             return (
               <group key={plant.id}>

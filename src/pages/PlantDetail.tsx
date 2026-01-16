@@ -16,15 +16,18 @@ import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, Float } from '@react-three/drei';
 import { RealisticPlant } from '@/components/3d/RealisticPlant';
 
-const getPlantType = (name: string): 'tulsi' | 'turmeric' | 'aloe' | 'neem' | 'brahmi' | 'ashwagandha' => {
+const getPlantType = (name: string): 'garlic' | 'amla' | 'cannabis' | 'aloe' | 'hibiscus' | 'lupine' | 'neem' | 'turmeric' | 'rosemary' => {
   const lower = name.toLowerCase();
-  if (lower.includes('tulsi')) return 'tulsi';
-  if (lower.includes('turmeric')) return 'turmeric';
+  if (lower.includes('garlic')) return 'garlic';
+  if (lower.includes('amla')) return 'amla';
+  if (lower.includes('cannabis')) return 'cannabis';
   if (lower.includes('aloe')) return 'aloe';
+  if (lower.includes('hibiscus')) return 'hibiscus';
+  if (lower.includes('lupine')) return 'lupine';
   if (lower.includes('neem')) return 'neem';
-  if (lower.includes('brahmi')) return 'brahmi';
-  if (lower.includes('ashwagandha')) return 'ashwagandha';
-  return 'tulsi';
+  if (lower.includes('turmeric')) return 'turmeric';
+  if (lower.includes('rosemary')) return 'rosemary';
+  return 'aloe';
 };
 
 const PlantModel3D = ({ plantName }: { plantName: string }) => {
