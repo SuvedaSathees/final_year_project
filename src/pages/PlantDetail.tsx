@@ -131,17 +131,10 @@ const PlantDetail = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Fullscreen Hero with Background Image & 3D Model */}
-      <section 
-        className="relative h-screen w-full overflow-hidden"
-        style={{
-          backgroundImage: `url(${plantImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        {/* Overlay for better readability */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60" />
+      {/* Fullscreen Hero with 3D Model - No background image */}
+      <section className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-emerald-100 via-green-50 to-amber-50">
+        {/* Subtle overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/20" />
         
         {/* Back Navigation */}
         <div className="absolute top-4 left-4 z-20">

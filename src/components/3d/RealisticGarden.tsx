@@ -8,86 +8,42 @@ import { X, Leaf, Droplets, Sun, ThermometerSun, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { RealisticPlant } from './RealisticPlant';
 
-// Natural circular garden bed
-const GardenBed = () => {
+// Circular rotating platform for plants
+const RotatingPlatform = ({ children, speed = 0.15 }: { children: React.ReactNode; speed?: number }) => {
+  const groupRef = useRef<THREE.Group>(null);
+  
+  useFrame((state) => {
+    if (groupRef.current) {
+      // Smooth circular rotation with slight variation
+      groupRef.current.rotation.y += speed * 0.01 + Math.sin(state.clock.elapsedTime * 0.1) * 0.001;
+    }
+  });
+
+  return <group ref={groupRef}>{children}</group>;
+};
+
+// Natural ground with soft gradient
+const NaturalGround = () => {
   return (
     <group>
-      {/* Main garden soil - circular bed */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <circleGeometry args={[2.5, 64]} />
-        <meshStandardMaterial color="#2a1a0a" roughness={0.98} />
+      {/* Main ground plane */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+        <circleGeometry args={[6, 64]} />
+        <meshStandardMaterial color="#2d4a25" roughness={0.92} />
       </mesh>
-      
-      {/* Decorative stone border */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]}>
-        <ringGeometry args={[2.4, 2.6, 48]} />
-        <meshStandardMaterial color="#6a5a4a" roughness={0.9} />
+      {/* Inner decorative circle */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
+        <ringGeometry args={[1.8, 2.2, 48]} />
+        <meshStandardMaterial color="#3a5a30" roughness={0.88} />
       </mesh>
-      
-      {/* Inner decorative ring */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
-        <ringGeometry args={[1.2, 1.35, 48]} />
-        <meshStandardMaterial color="#4a3a2a" roughness={0.92} />
-      </mesh>
-      
-      {/* Center decorative element */}
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.15, 0.18, 0.08, 12]} />
-        <meshStandardMaterial color="#5a4a3a" roughness={0.85} />
-      </mesh>
-      
-      {/* Mulch/wood chips texture around plants */}
-      {[...Array(24)].map((_, i) => {
-        const angle = (i / 24) * Math.PI * 2;
-        const radius = 1.8 + Math.random() * 0.4;
-        return (
-          <mesh
-            key={i}
-            position={[Math.sin(angle) * radius, -0.02, Math.cos(angle) * radius]}
-            rotation={[0, Math.random() * Math.PI, 0]}
-          >
-            <boxGeometry args={[0.08, 0.02, 0.03]} />
-            <meshStandardMaterial color={i % 2 === 0 ? "#3a2a1a" : "#2a1a0a"} roughness={0.95} />
-          </mesh>
-        );
-      })}
     </group>
   );
 };
 
-// Ambient garden elements
-const GardenAmbience = () => {
-  return (
-    <group>
-      {/* Grass around the garden */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.08, 0]} receiveShadow>
-        <planeGeometry args={[12, 12]} />
-        <meshStandardMaterial color="#2d4a20" roughness={0.9} />
-      </mesh>
-      
-      {/* Small pebbles */}
-      {[...Array(20)].map((_, i) => {
-        const angle = Math.random() * Math.PI * 2;
-        const radius = 2.7 + Math.random() * 0.5;
-        return (
-          <mesh
-            key={i}
-            position={[Math.sin(angle) * radius, -0.04, Math.cos(angle) * radius]}
-            scale={[0.8 + Math.random() * 0.4, 0.5, 0.8 + Math.random() * 0.4]}
-          >
-            <sphereGeometry args={[0.04, 6, 6]} />
-            <meshStandardMaterial color="#7a7a7a" roughness={0.85} />
-          </mesh>
-        );
-      })}
-    </group>
-  );
-};
-
-// Plant label that appears on hover
+// Plant name label
 const PlantLabel = ({ name, position }: { name: string; position: [number, number, number] }) => {
   return (
-    <Html position={[position[0], position[1] + 0.6, position[2]]} center>
+    <Html position={[position[0], position[1] + 0.5, position[2]]} center>
       <div className="px-3 py-1.5 rounded-full bg-background/95 backdrop-blur-sm shadow-lg border border-border whitespace-nowrap">
         <span className="text-sm font-medium">{name}</span>
       </div>
@@ -126,20 +82,12 @@ const PlantDetailsPanel = ({ plant, onClose, onSave, isSaved }: PlantDetailsPane
       </div>
 
       <div className="space-y-5">
-        {/* AYUSH Badge */}
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium">
             {plant.ayushSystem}
           </div>
-          <div className="px-3 py-1.5 rounded-full bg-leaf/10 text-leaf text-sm font-medium">
-            Medicinal Herb
-          </div>
         </div>
-
-        {/* Description */}
         <p className="text-sm text-muted-foreground leading-relaxed">{plant.description}</p>
-
-        {/* Medicinal Uses */}
         <div>
           <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
             <Leaf className="w-4 h-4 text-leaf" />
@@ -154,8 +102,6 @@ const PlantDetailsPanel = ({ plant, onClose, onSave, isSaved }: PlantDetailsPane
             ))}
           </ul>
         </div>
-
-        {/* Cultivation Info Grid */}
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3 rounded-xl bg-muted/50">
             <div className="flex items-center gap-2 mb-1">
@@ -186,13 +132,6 @@ const PlantDetailsPanel = ({ plant, onClose, onSave, isSaved }: PlantDetailsPane
             <p className="text-xs text-muted-foreground">{plant.cultivationInfo.soilType.split(',')[0]}</p>
           </div>
         </div>
-
-        {/* pH Range */}
-        <div className="p-3 rounded-xl bg-leaf/5 border border-leaf/20">
-          <p className="text-xs text-muted-foreground">
-            <strong className="text-foreground">pH Range:</strong> {plant.cultivationInfo.phRange}
-          </p>
-        </div>
       </div>
     </motion.div>
   );
@@ -208,7 +147,6 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
   const [hoveredPlant, setHoveredPlant] = useState<Plant | null>(null);
   const [savedPlants, setSavedPlants] = useState<string[]>([]);
 
-  // Map plant names to types
   const plantTypeMap: Record<string, 'garlic' | 'amla' | 'cannabis' | 'aloe' | 'hibiscus' | 'lupine' | 'neem' | 'turmeric' | 'rosemary'> = {
     'Garlic': 'garlic',
     'Amla Tree': 'amla',
@@ -221,9 +159,9 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
     'Rosemary': 'rosemary',
   };
 
-  // Arrange plants in a circle
+  // Circular arrangement
   const getPlantPosition = (index: number, total: number): [number, number, number] => {
-    const radius = 1.6;
+    const radius = 2;
     const angle = (index / total) * Math.PI * 2 - Math.PI / 2;
     return [Math.cos(angle) * radius, 0, Math.sin(angle) * radius];
   };
@@ -246,78 +184,60 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
       }>
         <Canvas
           shadows
-          camera={{ position: [4, 3, 4], fov: 40 }}
-          style={{ background: 'linear-gradient(180deg, #87CEEB 0%, #E0F4FF 50%, #F5F5DC 100%)' }}
+          camera={{ position: [5, 4, 5], fov: 38 }}
+          style={{ background: 'linear-gradient(180deg, #a8d4a8 0%, #d4e8d4 40%, #e8f0e8 100%)' }}
         >
-          {/* Lighting - natural daylight */}
-          <ambientLight intensity={0.4} />
+          {/* Natural lighting */}
+          <ambientLight intensity={0.5} />
           <directionalLight
-            position={[10, 15, 10]}
-            intensity={1.2}
+            position={[8, 12, 8]}
+            intensity={1.4}
             castShadow
             shadow-mapSize={[2048, 2048]}
-            shadow-camera-far={50}
-            shadow-camera-left={-10}
-            shadow-camera-right={10}
-            shadow-camera-top={10}
-            shadow-camera-bottom={-10}
           />
-          <directionalLight position={[-5, 8, -5]} intensity={0.3} color="#fff5e6" />
-          <hemisphereLight intensity={0.4} color="#87CEEB" groundColor="#2d4a20" />
+          <directionalLight position={[-6, 8, -6]} intensity={0.4} color="#fff8e6" />
+          <hemisphereLight intensity={0.5} color="#87CEEB" groundColor="#3a5a30" />
 
-          {/* Garden elements */}
-          <GardenAmbience />
-          <GardenBed />
+          <NaturalGround />
 
-          {/* Plants arranged in circle */}
-          {plants.slice(0, 9).map((plant, index) => {
-            const position = getPlantPosition(index, 9);
-            const plantType = plantTypeMap[plant.name] || 'aloe';
-            
-            return (
-              <group key={plant.id}>
-                <RealisticPlant
-                  type={plantType}
-                  position={position}
-                  scale={1.8}
-                  onClick={() => setSelectedPlant(selectedPlant?.id === plant.id ? null : plant)}
-                  isSelected={selectedPlant?.id === plant.id}
-                />
-                {hoveredPlant?.id === plant.id && !selectedPlant && (
-                  <PlantLabel name={plant.name} position={position} />
-                )}
-              </group>
-            );
-          })}
+          {/* Rotating platform with plants */}
+          <RotatingPlatform speed={0.12}>
+            {plants.slice(0, 9).map((plant, index) => {
+              const position = getPlantPosition(index, 9);
+              const plantType = plantTypeMap[plant.name] || 'aloe';
+              
+              return (
+                <group key={plant.id}>
+                  <RealisticPlant
+                    type={plantType}
+                    position={position}
+                    scale={1.6}
+                    onClick={() => setSelectedPlant(selectedPlant?.id === plant.id ? null : plant)}
+                    isSelected={selectedPlant?.id === plant.id}
+                  />
+                  {hoveredPlant?.id === plant.id && !selectedPlant && (
+                    <PlantLabel name={plant.name} position={position} />
+                  )}
+                </group>
+              );
+            })}
+          </RotatingPlatform>
 
-          {/* Contact shadows for realism */}
-          <ContactShadows
-            position={[0, -0.06, 0]}
-            opacity={0.4}
-            scale={10}
-            blur={2}
-            far={4}
-          />
-
-          {/* Environment */}
+          <ContactShadows position={[0, -0.01, 0]} opacity={0.5} scale={12} blur={2.5} far={5} />
           <Environment preset="park" background={false} />
 
-          {/* Controls */}
           <OrbitControls
-            enablePan={false}
+            enablePan={true}
             enableZoom={true}
             minDistance={3}
-            maxDistance={12}
+            maxDistance={14}
             minPolarAngle={Math.PI / 6}
-            maxPolarAngle={Math.PI / 2.3}
-            autoRotate={!selectedPlant}
-            autoRotateSpeed={0.3}
-            target={[0, 0.2, 0]}
+            maxPolarAngle={Math.PI / 2.2}
+            target={[0, 0.3, 0]}
           />
         </Canvas>
       </Suspense>
 
-      {/* Plant details panel */}
       <AnimatePresence>
         {selectedPlant && (
           <PlantDetailsPanel
@@ -329,14 +249,12 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
         )}
       </AnimatePresence>
 
-      {/* Instructions */}
       <div className="absolute bottom-4 left-4 px-4 py-2 rounded-xl bg-background/90 backdrop-blur-sm shadow-lg border border-border">
         <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Controls:</span> Click plant to view details • Drag to rotate • Scroll to zoom
+          Click a plant to view details • Drag to rotate • Scroll to zoom
         </p>
       </div>
 
-      {/* Plant count indicator */}
       <div className="absolute top-4 left-4 px-4 py-2 rounded-xl bg-background/90 backdrop-blur-sm shadow-lg border border-border">
         <p className="text-sm font-medium">{plants.length} Medicinal Plants</p>
       </div>
