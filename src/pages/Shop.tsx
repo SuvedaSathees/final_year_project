@@ -1,23 +1,23 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Layout } from '@/components/layout/Layout';
-import { ProductCard } from '@/components/shop/ProductCard';
 import { mockProducts } from '@/lib/mock-data';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Search, ShoppingBag, ShoppingCart, Minus, Plus, Trash2, CreditCard } from 'lucide-react';
+import { Search, ShoppingBag, ShoppingCart, Star, Check, Package } from 'lucide-react';
 import { useStore } from '@/stores/useStore';
 import { toast } from '@/hooks/use-toast';
+import { Product } from '@/lib/types';
 
 const Shop = () => {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const { cart, removeFromCart, updateQuantity, clearCart, getCartTotal } = useStore();
+  const { cart, addToCart } = useStore();
 
   const filteredProducts = mockProducts.filter(product => {
     const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -27,12 +27,21 @@ const Shop = () => {
 
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const handleCheckout = () => {
+  const handleAddToCart = (product: Product) => {
+    addToCart(product);
     toast({
-      title: "Order Placed! 🎉",
-      description: `Your order of ₹${getCartTotal()} has been placed successfully. Thank you for shopping!`,
+      title: 'Added to cart',
+      description: `${product.name} has been added to your cart.`,
     });
-    clearCart();
+  };
+
+  const isInCart = (productId: string) => cart.some(item => item.id === productId);
+
+  const categoryColors: Record<string, string> = {
+    herbs: 'bg-leaf/10 text-leaf',
+    seeds: 'bg-gold/10 text-gold',
+    fertilizers: 'bg-earth text-primary-foreground',
+    tools: 'bg-secondary/10 text-secondary',
   };
 
   return (
@@ -71,86 +80,104 @@ const Shop = () => {
             </div>
 
             {/* Cart Button */}
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="outline" className="relative">
-                  <ShoppingCart className="w-5 h-5 mr-2" />
-                  Cart
-                  {cartItemCount > 0 && (
-                    <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center">
-                      {cartItemCount}
-                    </Badge>
-                  )}
-                </Button>
-              </SheetTrigger>
-              <SheetContent className="w-full sm:max-w-lg">
-                <SheetHeader>
-                  <SheetTitle className="flex items-center gap-2">
-                    <ShoppingCart className="w-5 h-5" />
-                    Your Cart ({cartItemCount} items)
-                  </SheetTitle>
-                </SheetHeader>
-                
-                <div className="mt-6 flex flex-col h-[calc(100vh-200px)]">
-                  {cart.length === 0 ? (
-                    <div className="flex-1 flex items-center justify-center text-center">
-                      <div>
-                        <ShoppingBag className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
-                        <p className="text-muted-foreground">Your cart is empty</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="flex-1 overflow-auto space-y-4">
-                        {cart.map(item => (
-                          <Card key={item.id}>
-                            <CardContent className="p-4">
-                              <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
-                                  <ShoppingBag className="w-6 h-6 text-muted-foreground/50" />
-                                </div>
-                                <div className="flex-1">
-                                  <h4 className="font-medium text-sm">{item.name}</h4>
-                                  <p className="text-primary font-bold">₹{item.price}</p>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => updateQuantity(item.id, item.quantity - 1)}>
-                                    <Minus className="w-3 h-3" />
-                                  </Button>
-                                  <span className="w-8 text-center font-medium">{item.quantity}</span>
-                                  <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => updateQuantity(item.id, item.quantity + 1)}>
-                                    <Plus className="w-3 h-3" />
-                                  </Button>
-                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => removeFromCart(item.id)}>
-                                    <Trash2 className="w-4 h-4" />
-                                  </Button>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                      
-                      <div className="pt-4 border-t space-y-4">
-                        <div className="flex justify-between text-lg font-bold">
-                          <span>Total:</span>
-                          <span className="text-primary">₹{getCartTotal()}</span>
-                        </div>
-                        <Button className="w-full" size="lg" onClick={handleCheckout}>
-                          <CreditCard className="w-4 h-4 mr-2" />
-                          Checkout
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </SheetContent>
-            </Sheet>
+            <Button onClick={() => navigate('/cart')} variant="outline" className="relative">
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              Cart
+              {cartItemCount > 0 && (
+                <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center">
+                  {cartItemCount}
+                </Badge>
+              )}
+            </Button>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
+              <motion.div
+                key={product.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+              >
+                <Card className="group overflow-hidden hover:shadow-elevated transition-all duration-300 h-full flex flex-col">
+                  <Link to={`/product/${product.id}`} className="block">
+                    <div className="relative aspect-square bg-muted overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-br from-muted to-muted-foreground/10 flex items-center justify-center">
+                        <Package className="w-12 h-12 text-muted-foreground/30" />
+                      </div>
+                      <div className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium capitalize ${categoryColors[product.category]}`}>
+                        {product.category}
+                      </div>
+                      {!product.inStock && (
+                        <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+                          <span className="px-4 py-2 rounded-full bg-destructive text-destructive-foreground text-sm font-medium">
+                            Out of Stock
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+
+                  <CardContent className="p-4 flex-1">
+                    <div className="flex items-center gap-1 mb-2">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-3.5 h-3.5 ${
+                            i < Math.floor(product.rating)
+                              ? 'fill-gold text-gold'
+                              : 'text-muted-foreground/30'
+                          }`}
+                        />
+                      ))}
+                      <span className="text-xs text-muted-foreground ml-1">({product.rating})</span>
+                    </div>
+
+                    <Link to={`/product/${product.id}`}>
+                      <h3 className="font-semibold mb-1 group-hover:text-primary transition-colors">
+                        {product.name}
+                      </h3>
+                    </Link>
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {product.description}
+                    </p>
+                  </CardContent>
+
+                  <CardFooter className="p-4 pt-0">
+                    <div className="flex items-center justify-between w-full gap-4">
+                      <div>
+                        <span className="text-2xl font-bold text-primary">₹{product.price}</span>
+                      </div>
+                      <Button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          if (isInCart(product.id)) {
+                            navigate('/cart');
+                          } else {
+                            handleAddToCart(product);
+                          }
+                        }}
+                        disabled={!product.inStock}
+                        variant={isInCart(product.id) ? 'secondary' : 'default'}
+                        size="sm"
+                        className="flex-shrink-0"
+                      >
+                        {isInCart(product.id) ? (
+                          <>
+                            <Check className="w-4 h-4 mr-1" />
+                            In Cart
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingCart className="w-4 h-4 mr-1" />
+                            Add
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </CardFooter>
+                </Card>
+              </motion.div>
             ))}
           </div>
         </div>

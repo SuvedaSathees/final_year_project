@@ -1,15 +1,18 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { getPlantById } from '@/lib/plant-details';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 import { 
   ArrowLeft, Leaf, Sun, Droplets, ThermometerSun, 
   Calendar, Scale, Bug, Sprout, MapPin, Heart,
-  BookOpen, Stethoscope, TreeDeciduous, RotateCw, ZoomIn, Move
+  BookOpen, Stethoscope, TreeDeciduous, RotateCw, ZoomIn, Move,
+  ShoppingCart, Check
 } from 'lucide-react';
 import { useStore } from '@/stores/useStore';
+import { toast } from '@/hooks/use-toast';
 import { Suspense, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Environment, Float, ContactShadows } from '@react-three/drei';
@@ -44,7 +47,6 @@ const PlantModel3D = ({ plantName }: { plantName: string }) => {
         </div>
       }>
         <Canvas camera={{ position: [2.5, 1.8, 2.5], fov: 42 }} shadows>
-          {/* Natural soft daylight */}
           <ambientLight intensity={0.6} color="#f5f0e6" />
           <directionalLight 
             position={[8, 12, 6]} 
@@ -58,12 +60,10 @@ const PlantModel3D = ({ plantName }: { plantName: string }) => {
           <hemisphereLight intensity={0.5} color="#87ceeb" groundColor="#4a7c40" />
           <pointLight position={[0, 3, 0]} intensity={0.3} color="#ffd700" decay={2} />
           
-          {/* Very subtle idle motion */}
           <Float speed={0.4} rotationIntensity={0.02} floatIntensity={0.08}>
             <RealisticPlant type={plantType} position={[0, 0, 0]} scale={2.2} />
           </Float>
           
-          {/* Realistic shadow */}
           <ContactShadows 
             position={[0, -0.35, 0]} 
             opacity={0.6} 
@@ -95,13 +95,37 @@ const PlantModel3D = ({ plantName }: { plantName: string }) => {
 
 const PlantDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const plant = getPlantById(id || '');
-  const { savedPlants, savePlant, removeSavedPlant } = useStore();
-  const [showControls, setShowControls] = useState(true);
+  const { savedPlants, savePlant, removeSavedPlant, cart, addToCart } = useStore();
+  
+  // Create a product-like object for the plant
+  const plantAsProduct = plant ? {
+    id: `plant-${plant.id}`,
+    name: plant.name,
+    description: plant.description,
+    price: 299 + Math.floor(Math.random() * 200),
+    category: 'herbs' as const,
+    image: '/placeholder.svg',
+    inStock: true,
+    rating: 4.5 + Math.random() * 0.4,
+  } : null;
+
+  const isInCart = plantAsProduct ? cart.some(item => item.id === plantAsProduct.id) : false;
+
+  const handleAddToCart = () => {
+    if (plantAsProduct) {
+      addToCart(plantAsProduct);
+      toast({
+        title: 'Added to Cart! 🛒',
+        description: `${plant?.name} has been added to your cart.`,
+      });
+    }
+  };
   
   if (!plant) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(180deg, #e8f5e8 0%, #f5f0e0 100%)' }}>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #e8f5e8 0%, #f5f0e0 100%)' }}>
         <div className="text-center p-8">
           <h1 className="font-display text-3xl font-bold mb-4">Plant Not Found</h1>
           <p className="text-muted-foreground mb-6">The plant you're looking for doesn't exist.</p>
@@ -134,160 +158,188 @@ const PlantDetail = () => {
   ];
 
   return (
-    <div className="min-h-screen">
-      {/* Premium Hero Section with Soft Natural Gradient */}
-      <section 
-        className="relative h-screen w-full overflow-hidden"
-        style={{ 
-          background: 'linear-gradient(180deg, #c8e6c9 0%, #e8f5e8 25%, #f5f0e0 60%, #f0e8d8 100%)'
-        }}
-      >
-        {/* Decorative organic shapes */}
-        <div className="absolute top-20 left-10 w-64 h-64 rounded-full bg-emerald-200/30 blur-3xl" />
-        <div className="absolute bottom-40 right-10 w-80 h-80 rounded-full bg-amber-100/40 blur-3xl" />
-        
-        {/* Back Navigation - Rounded Button */}
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="absolute top-6 left-6 z-20"
-        >
-          <Link to="/garden">
-            <Button 
-              size="sm" 
-              className="rounded-full px-5 shadow-lg bg-white/90 hover:bg-white text-foreground backdrop-blur-sm border border-emerald-200/50"
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #c8e6c9 0%, #e8f5e8 30%, #f5f0e0 70%, #f0e8d8 100%)' }}>
+      {/* Top Navigation Bar */}
+      <div className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-4">
+        <div className="flex items-center justify-between">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <Link to="/garden">
+              <Button 
+                size="sm" 
+                className="rounded-full px-5 shadow-lg bg-white/90 hover:bg-white text-foreground backdrop-blur-sm border border-emerald-200/50"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Garden
+              </Button>
+            </Link>
+          </motion.div>
+
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }}>
+            <Button
+              size="sm"
+              onClick={toggleSave}
+              className={`rounded-full px-5 shadow-lg backdrop-blur-sm border ${
+                isSaved 
+                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200' 
+                  : 'bg-white/90 hover:bg-white text-foreground border-emerald-200/50'
+              }`}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Garden
+              <Heart className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
+              {isSaved ? 'Saved' : 'Save Plant'}
             </Button>
-          </Link>
-        </motion.div>
+          </motion.div>
+        </div>
+      </div>
 
-        {/* Save Button - Rounded */}
-        <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="absolute top-6 right-6 z-20"
-        >
-          <Button
-            size="sm"
-            onClick={toggleSave}
-            className={`rounded-full px-5 shadow-lg backdrop-blur-sm border ${
-              isSaved 
-                ? 'bg-rose-50 hover:bg-rose-100 text-rose-600 border-rose-200' 
-                : 'bg-white/90 hover:bg-white text-foreground border-emerald-200/50'
-            }`}
-          >
-            <Heart className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
-            {isSaved ? 'Saved' : 'Save Plant'}
-          </Button>
-        </motion.div>
+      {/* Two-Column Hero Section */}
+      <section className="min-h-screen pt-20 pb-8 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto h-full">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center min-h-[calc(100vh-120px)]">
+            
+            {/* Left Column - 3D Plant View */}
+            <motion.div 
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="relative h-[50vh] lg:h-[80vh] order-1"
+            >
+              {/* Decorative organic shapes */}
+              <div className="absolute top-10 left-5 w-40 h-40 rounded-full bg-emerald-200/40 blur-3xl pointer-events-none" />
+              <div className="absolute bottom-20 right-5 w-56 h-56 rounded-full bg-amber-100/50 blur-3xl pointer-events-none" />
+              
+              {/* 3D Model Container */}
+              <div className="relative w-full h-full rounded-3xl overflow-hidden">
+                <PlantModel3D plantName={plant.name} />
+              </div>
 
-        {/* 3D Model Container - Centered Hero */}
-        <div className="absolute inset-0 z-10 flex items-center justify-center">
-          <div className="w-full h-full max-w-4xl mx-auto">
-            <PlantModel3D plantName={plant.name} />
+              {/* Controls Hint */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
+                <div 
+                  className="rounded-full px-5 py-2.5 backdrop-blur-md shadow-lg border border-white/30"
+                  style={{ background: 'rgba(255,255,255,0.85)' }}
+                >
+                  <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <RotateCw className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Rotate</span>
+                    </div>
+                    <div className="w-px h-3 bg-border" />
+                    <div className="flex items-center gap-1.5">
+                      <ZoomIn className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Zoom</span>
+                    </div>
+                    <div className="w-px h-3 bg-border" />
+                    <div className="flex items-center gap-1.5">
+                      <Move className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Pan</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Right Column - Plant Information */}
+            <motion.div 
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="flex flex-col justify-center order-2 py-8"
+            >
+              {/* Category Tag */}
+              <span className="inline-block w-fit px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium mb-4 border border-emerald-200/50">
+                {plant.ayushSystem}
+              </span>
+
+              {/* Plant Name - Large Elegant Font */}
+              <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-2 tracking-tight">
+                {plant.name}
+              </h1>
+
+              {/* Scientific Name - Italic */}
+              <p className="text-xl md:text-2xl text-muted-foreground italic font-light mb-6">
+                {plant.botanicalName}
+              </p>
+
+              <Separator className="my-6 bg-border/50" />
+
+              {/* Info Cards */}
+              <div className="space-y-4">
+                {/* Common Names Card */}
+                <div 
+                  className="rounded-2xl p-5 shadow-sm border border-white/50"
+                  style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(10px)' }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                      <TreeDeciduous className="w-6 h-6 text-emerald-600" />
+                    </div>
+                    <div>
+                      <span className="font-semibold text-foreground">Common Names</span>
+                      <p className="text-muted-foreground mt-1">{plant.commonName}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Family Card */}
+                <div 
+                  className="rounded-2xl p-5 shadow-sm border border-white/50"
+                  style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(10px)' }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-6 h-6 text-sky-600" />
+                    </div>
+                    <div>
+                      <span className="font-semibold text-foreground">Family</span>
+                      <p className="text-muted-foreground mt-1">{plant.familyName}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Habitats Card */}
+                <div 
+                  className="rounded-2xl p-5 shadow-sm border border-white/50"
+                  style={{ background: 'rgba(255,255,255,0.7)', backdropFilter: 'blur(10px)' }}
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                      <MapPin className="w-6 h-6 text-amber-600" />
+                    </div>
+                    <div>
+                      <span className="font-semibold text-foreground">Habitats</span>
+                      <p className="text-muted-foreground mt-1">{plant.habitats}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Cart Button */}
+              <div className="mt-8">
+                <Button
+                  onClick={isInCart ? () => navigate('/shop') : handleAddToCart}
+                  size="lg"
+                  className={`rounded-full px-8 py-6 text-lg shadow-lg transition-all ${
+                    isInCart 
+                      ? 'bg-emerald-100 hover:bg-emerald-200 text-emerald-700 border border-emerald-300' 
+                      : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  }`}
+                >
+                  {isInCart ? (
+                    <>
+                      <Check className="w-5 h-5 mr-2" />
+                      Go to Cart
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="w-5 h-5 mr-2" />
+                      Add to Cart - ₹{plantAsProduct?.price}
+                    </>
+                  )}
+                </Button>
+              </div>
+            </motion.div>
           </div>
         </div>
-
-        {/* Controls Hint */}
-        {showControls && (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="absolute bottom-44 left-1/2 -translate-x-1/2 z-20"
-          >
-            <div 
-              className="rounded-full px-6 py-3 backdrop-blur-md shadow-lg border border-white/30"
-              style={{ background: 'rgba(255,255,255,0.85)' }}
-            >
-              <div className="flex items-center gap-5 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <RotateCw className="w-4 h-4 text-emerald-600" />
-                  <span>Drag to Rotate</span>
-                </div>
-                <div className="w-px h-4 bg-border" />
-                <div className="flex items-center gap-2">
-                  <ZoomIn className="w-4 h-4 text-emerald-600" />
-                  <span>Scroll to Zoom</span>
-                </div>
-                <div className="w-px h-4 bg-border" />
-                <div className="flex items-center gap-2">
-                  <Move className="w-4 h-4 text-emerald-600" />
-                  <span>Pan</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {/* Glassmorphism Plant Info Card */}
-        <motion.div 
-          initial={{ opacity: 0, y: 50 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="absolute bottom-0 left-0 right-0 z-20 p-4 md:p-8"
-        >
-          <div className="max-w-4xl mx-auto">
-            <div 
-              className="rounded-3xl p-6 md:p-8 shadow-2xl border border-white/40"
-              style={{ 
-                background: 'rgba(255,255,255,0.75)',
-                backdropFilter: 'blur(20px)'
-              }}
-            >
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                <div className="flex-1">
-                  {/* AYUSH Badge */}
-                  <span className="inline-block px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-sm font-medium mb-3 border border-emerald-200/50">
-                    {plant.ayushSystem}
-                  </span>
-                  
-                  {/* Plant Name - Elegant Serif */}
-                  <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-2 tracking-tight">
-                    {plant.name}
-                  </h1>
-                  
-                  {/* Scientific Name - Italic */}
-                  <p className="text-lg md:text-xl text-muted-foreground italic font-light">
-                    {plant.botanicalName}
-                  </p>
-                </div>
-              </div>
-              
-              {/* Quick Info Grid */}
-              <div className="grid md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/30">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                    <TreeDeciduous className="w-5 h-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-sm text-foreground">Common Names</span>
-                    <p className="text-sm text-muted-foreground mt-0.5">{plant.commonName}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-5 h-5 text-sky-600" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-sm text-foreground">Family</span>
-                    <p className="text-sm text-muted-foreground mt-0.5">{plant.familyName}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                    <MapPin className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <span className="font-semibold text-sm text-foreground">Habitats</span>
-                    <p className="text-sm text-muted-foreground mt-0.5">{plant.habitats}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.div>
       </section>
 
       {/* Detailed Information Tabs */}
@@ -391,19 +443,6 @@ const PlantDetail = () => {
                     </motion.div>
                   ))}
                 </div>
-
-                {/* Yield Estimation Card */}
-                <Card className="mt-8 border-2 border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl shadow-lg">
-                  <CardContent className="p-8">
-                    <div className="flex items-center gap-4 mb-3">
-                      <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
-                        <Scale className="w-6 h-6 text-amber-600" />
-                      </div>
-                      <span className="font-display text-xl font-bold text-foreground">Expected Yield</span>
-                    </div>
-                    <p className="text-muted-foreground text-lg leading-relaxed">{plant.cultivationInfo.yieldEstimation}</p>
-                  </CardContent>
-                </Card>
               </motion.div>
             </TabsContent>
 
@@ -412,78 +451,54 @@ const PlantDetail = () => {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="max-w-3xl mx-auto"
+                className="space-y-8"
               >
                 <div className="text-center mb-10">
-                  <h2 className="font-display text-3xl md:text-4xl font-bold mb-3 text-foreground">Methods of Cultivation</h2>
-                  <p className="text-muted-foreground text-lg">Step-by-step growing instructions</p>
+                  <h2 className="font-display text-3xl md:text-4xl font-bold mb-3 text-foreground">Cultivation Methods</h2>
+                  <p className="text-muted-foreground text-lg">Traditional growing techniques for {plant.name}</p>
                 </div>
 
-                <Card className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg border-0">
-                  <CardContent className="p-8 md:p-10">
-                    <div className="prose prose-lg max-w-none">
-                      <p className="text-muted-foreground leading-relaxed text-base">
-                        {plant.methodsOfCultivation}
-                      </p>
-                      
-                      <div className="mt-10 grid gap-5">
-                        <div className="p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200">
-                          <h4 className="font-semibold mb-2 flex items-center gap-3 text-foreground">
-                            <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center">
-                              <Sun className="w-4 h-4 text-amber-600" />
-                            </div>
-                            Light Requirements
-                          </h4>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
-                            Most medicinal plants require 6-8 hours of direct sunlight daily for optimal growth.
-                          </p>
-                        </div>
-                        
-                        <div className="p-5 rounded-2xl bg-gradient-to-r from-sky-50 to-blue-50 border border-sky-200">
-                          <h4 className="font-semibold mb-2 flex items-center gap-3 text-foreground">
-                            <div className="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center">
-                              <Droplets className="w-4 h-4 text-sky-600" />
-                            </div>
-                            Watering Tips
-                          </h4>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
-                            {plant.cultivationInfo.wateringSchedule}. Always check soil moisture before watering.
-                          </p>
-                        </div>
-
-                        <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50 to-green-50 border border-emerald-200">
-                          <h4 className="font-semibold mb-2 flex items-center gap-3 text-foreground">
-                            <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center">
-                              <Sprout className="w-4 h-4 text-emerald-600" />
-                            </div>
-                            Soil Preparation
-                          </h4>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
-                            Prepare {plant.cultivationInfo.soilType} with proper drainage. Maintain pH at {plant.cultivationInfo.phRange}.
-                          </p>
-                        </div>
+                <Card className="bg-white/80 backdrop-blur-sm border-amber-100 rounded-2xl overflow-hidden">
+                  <CardHeader className="pb-3 bg-gradient-to-r from-amber-50 to-transparent">
+                    <CardTitle className="text-lg flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center">
+                        <Leaf className="w-5 h-5 text-amber-600" />
                       </div>
-                    </div>
+                      Cultivation Techniques
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-4">
+                    <p className="text-muted-foreground leading-relaxed">{plant.methodsOfCultivation}</p>
                   </CardContent>
                 </Card>
+
+                <div className="grid md:grid-cols-2 gap-6 mt-6">
+                  <Card className="bg-white/80 backdrop-blur-sm rounded-2xl">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4 text-emerald-600">
+                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                          <Sprout className="w-5 h-5" />
+                        </div>
+                        <span className="font-semibold">Habitat</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{plant.habitats}</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-white/80 backdrop-blur-sm rounded-2xl">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4 text-sky-600">
+                        <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center">
+                          <BookOpen className="w-5 h-5" />
+                        </div>
+                        <span className="font-semibold">Description</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">{plant.description}</p>
+                    </CardContent>
+                  </Card>
+                </div>
               </motion.div>
             </TabsContent>
           </Tabs>
-        </div>
-      </section>
-
-      {/* Back to Garden CTA */}
-      <section className="py-12" style={{ background: 'linear-gradient(180deg, #faf8f5 0%, #e8f5e8 100%)' }}>
-        <div className="container mx-auto px-4 text-center">
-          <Link to="/garden">
-            <Button 
-              size="lg" 
-              className="rounded-full px-10 py-6 text-lg shadow-xl bg-emerald-600 hover:bg-emerald-700"
-            >
-              <Leaf className="w-5 h-5 mr-2" />
-              Explore More Plants
-            </Button>
-          </Link>
         </div>
       </section>
     </div>
