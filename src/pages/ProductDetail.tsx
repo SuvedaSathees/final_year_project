@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { 
-  ArrowLeft, ShoppingCart, Star, Check, Minus, Plus, 
+import {
+  ArrowLeft, ShoppingCart, Star, Check, Minus, Plus,
   Leaf, Shield, Truck, Award, Package
 } from 'lucide-react';
 import { useStore } from '@/stores/useStore';
@@ -78,19 +78,20 @@ const ProductDetail = () => {
   ];
 
   const productDetails = {
-    description: `${product.description} This premium quality product is sourced from certified organic farms and processed using traditional methods to retain maximum potency and effectiveness.`,
-    benefits: [
+    description: product.description,
+    benefits: product.benefits || [
       'Natural and chemical-free',
       'Ethically sourced',
       'Rich in essential nutrients',
       'Traditional formulation',
       'Lab tested for purity',
     ],
-    usage: product.category === 'herbs' 
+    ingredients: product.ingredients,
+    usage: product.usage || (product.category === 'herbs'
       ? 'Take 1-2 teaspoons daily with warm water or as directed by an Ayurvedic practitioner.'
       : product.category === 'seeds'
-      ? 'Plant in well-prepared soil during the recommended season. Follow included planting guide for best results.'
-      : 'Apply as per instructions on packaging. Best used during the growing season.',
+        ? 'Plant in well-prepared soil during the recommended season. Follow included planting guide for best results.'
+        : 'Apply as per instructions on packaging. Best used during the growing season.')
   };
 
   return (
@@ -118,7 +119,17 @@ const ProductDetail = () => {
               className="space-y-6"
             >
               <div className="aspect-square rounded-3xl bg-gradient-to-br from-muted to-muted-foreground/10 flex items-center justify-center overflow-hidden border border-border/50">
-                <div className="text-center">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.style.display = 'none';
+                    target.nextElementSibling?.classList.remove('hidden');
+                  }}
+                />
+                <div className="hidden text-center">
                   <Package className="w-32 h-32 text-muted-foreground/30 mx-auto" />
                   <p className="text-muted-foreground/50 mt-4 text-lg">{product.name}</p>
                 </div>
@@ -146,18 +157,17 @@ const ProductDetail = () => {
                   {product.category}
                 </Badge>
                 <h1 className="font-display text-3xl md:text-4xl font-bold mb-2">{product.name}</h1>
-                
+
                 {/* Rating */}
                 <div className="flex items-center gap-2 mb-4">
                   <div className="flex items-center gap-0.5">
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-5 h-5 ${
-                          i < Math.floor(product.rating)
-                            ? 'fill-gold text-gold'
-                            : 'text-muted-foreground/30'
-                        }`}
+                        className={`w-5 h-5 ${i < Math.floor(product.rating)
+                          ? 'fill-gold text-gold'
+                          : 'text-muted-foreground/30'
+                          }`}
                       />
                     ))}
                   </div>
@@ -186,6 +196,20 @@ const ProductDetail = () => {
                 <p className="text-muted-foreground leading-relaxed">{productDetails.description}</p>
               </div>
 
+              {/* Ingredients */}
+              {productDetails.ingredients && (
+                <div>
+                  <h3 className="font-semibold mb-2">Key Ingredients</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {productDetails.ingredients.map((ingredient, idx) => (
+                      <Badge key={idx} variant="secondary" className="font-normal">
+                        {ingredient}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Benefits */}
               <div>
                 <h3 className="font-semibold mb-3">Benefits</h3>
@@ -211,9 +235,9 @@ const ProductDetail = () => {
               <div className="flex items-center gap-6">
                 <span className="font-medium">Quantity:</span>
                 <div className="flex items-center gap-3">
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
+                  <Button
+                    variant="outline"
+                    size="icon"
                     className="rounded-full"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     disabled={!product.inStock}
@@ -221,9 +245,9 @@ const ProductDetail = () => {
                     <Minus className="w-4 h-4" />
                   </Button>
                   <span className="w-12 text-center text-xl font-semibold">{quantity}</span>
-                  <Button 
-                    variant="outline" 
-                    size="icon" 
+                  <Button
+                    variant="outline"
+                    size="icon"
                     className="rounded-full"
                     onClick={() => setQuantity(quantity + 1)}
                     disabled={!product.inStock}
@@ -280,8 +304,18 @@ const ProductDetail = () => {
                 <Link key={relatedProduct.id} to={`/product/${relatedProduct.id}`}>
                   <Card className="hover:shadow-lg transition-all duration-300 cursor-pointer">
                     <CardContent className="p-4">
-                      <div className="aspect-square rounded-lg bg-muted flex items-center justify-center mb-4">
-                        <Package className="w-12 h-12 text-muted-foreground/30" />
+                      <div className="aspect-square rounded-lg bg-muted flex items-center justify-center mb-4 overflow-hidden">
+                        <img
+                          src={relatedProduct.image}
+                          alt={relatedProduct.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                        <Package className="hidden w-12 h-12 text-muted-foreground/30" />
                       </div>
                       <h3 className="font-medium mb-1">{relatedProduct.name}</h3>
                       <p className="text-primary font-bold">₹{relatedProduct.price}</p>

@@ -29,6 +29,7 @@ export interface PlantIdentificationResult {
   medicinalUses: string[];
   ayushSystem: string;
   description: string;
+  botanicalMarkers?: string[];
 }
 
 export interface Product {
@@ -40,6 +41,9 @@ export interface Product {
   image: string;
   inStock: boolean;
   rating: number;
+  benefits?: string[];
+  ingredients?: string[];
+  usage?: string;
 }
 
 export interface CartItem extends Product {
@@ -62,10 +66,25 @@ export interface Order {
   status: 'pending' | 'processing' | 'shipped' | 'delivered';
 }
 
+export type SyllabusLevel = 'Beginner' | 'Intermediate' | 'Advanced';
+export type AYUSHSystem = 'Ayurveda' | 'Yoga' | 'Unani' | 'Siddha' | 'Homeopathy';
+
 export interface Quiz {
   id: string;
   title: string;
+  level: SyllabusLevel;
+  system: AYUSHSystem;
+  topicId: string;
   questions: QuizQuestion[];
+}
+
+export interface QuizTopic {
+  id: string;
+  name: string;
+  level: SyllabusLevel;
+  system: AYUSHSystem;
+  description: string;
+  syllabus: string[];
 }
 
 export interface QuizQuestion {
@@ -73,4 +92,21 @@ export interface QuizQuestion {
   question: string;
   options: string[];
   correctAnswer: number;
+}
+
+export interface AyushSystemDetail {
+  id: string;
+  name: AYUSHSystem;
+  tagline: string;
+  description: string;
+  heroImage: string;
+  origin: string;
+  history: string;
+  principles: string;
+  corePrinciples: {
+    title: string;
+    description: string;
+  }[];
+  treatments: string[];
+  modernApplications: string[];
 }

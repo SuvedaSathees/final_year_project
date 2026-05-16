@@ -5,44 +5,34 @@ import * as THREE from 'three';
 
 // Simple procedural plant geometry
 const Plant = ({ position, color, scale = 1 }: { position: [number, number, number]; color: string; scale?: number }) => {
-  const meshRef = useRef<THREE.Group>(null);
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.5 + position[0]) * 0.1;
-    }
-  });
-
   return (
-    <Float speed={2} rotationIntensity={0.2} floatIntensity={0.3}>
-      <group ref={meshRef} position={position} scale={scale}>
-        {/* Stem */}
-        <mesh position={[0, 0.3, 0]}>
-          <cylinderGeometry args={[0.02, 0.03, 0.6, 8]} />
-          <meshStandardMaterial color="#2d5a27" />
+    <group position={position} scale={scale}>
+      {/* Stem */}
+      <mesh position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[0.02, 0.03, 0.6, 8]} />
+        <meshStandardMaterial color="#2d5a27" />
+      </mesh>
+      {/* Leaves */}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <mesh
+          key={i}
+          position={[
+            Math.sin((i * Math.PI * 2) / 5) * 0.15,
+            0.4 + i * 0.08,
+            Math.cos((i * Math.PI * 2) / 5) * 0.15,
+          ]}
+          rotation={[Math.PI / 4, (i * Math.PI * 2) / 5, 0]}
+        >
+          <sphereGeometry args={[0.12, 8, 8]} />
+          <meshStandardMaterial color={color} flatShading />
         </mesh>
-        {/* Leaves */}
-        {[0, 1, 2, 3, 4].map((i) => (
-          <mesh
-            key={i}
-            position={[
-              Math.sin((i * Math.PI * 2) / 5) * 0.15,
-              0.4 + i * 0.08,
-              Math.cos((i * Math.PI * 2) / 5) * 0.15,
-            ]}
-            rotation={[Math.PI / 4, (i * Math.PI * 2) / 5, 0]}
-          >
-            <sphereGeometry args={[0.12, 8, 8]} />
-            <meshStandardMaterial color={color} flatShading />
-          </mesh>
-        ))}
-        {/* Flower/Top */}
-        <mesh position={[0, 0.75, 0]}>
-          <dodecahedronGeometry args={[0.1, 0]} />
-          <meshStandardMaterial color="#e6a832" metalness={0.3} roughness={0.6} />
-        </mesh>
-      </group>
-    </Float>
+      ))}
+      {/* Flower/Top */}
+      <mesh position={[0, 0.75, 0]}>
+        <dodecahedronGeometry args={[0.1, 0]} />
+        <meshStandardMaterial color="#e6a832" metalness={0.3} roughness={0.6} />
+      </mesh>
+    </group>
   );
 };
 
@@ -72,23 +62,18 @@ const GardenScene = () => {
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 5, 5]} intensity={1} castShadow />
       <pointLight position={[-5, 3, -5]} intensity={0.5} color="#ffd700" />
-      
+
       <Ground />
-      
+
       {plants.map((plant, index) => (
         <Plant key={index} {...plant} />
       ))}
-      
+
       <Environment preset="forest" background={false} />
       <OrbitControls
         enablePan={false}
-        enableZoom={true}
-        minDistance={2}
-        maxDistance={8}
-        minPolarAngle={Math.PI / 6}
-        maxPolarAngle={Math.PI / 2.2}
-        autoRotate
-        autoRotateSpeed={0.5}
+        enableRotate={false}
+        enableZoom={false}
       />
     </>
   );
@@ -120,9 +105,6 @@ export const Garden3D = ({ className = '' }: Garden3DProps) => {
           <GardenScene />
         </Canvas>
       </Suspense>
-      <div className="absolute bottom-4 left-4 glass rounded-lg px-3 py-2">
-        <p className="text-xs text-muted-foreground">Drag to rotate • Scroll to zoom</p>
-      </div>
     </div>
   );
 };

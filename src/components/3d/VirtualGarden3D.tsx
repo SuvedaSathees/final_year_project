@@ -1,9 +1,9 @@
-import { Suspense, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Environment, Float, Html } from '@react-three/drei';
+import { Suspense, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Environment, Float, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { Plant } from '@/lib/types';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Leaf, Droplets, Sun, ThermometerSun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -15,20 +15,6 @@ interface PlantModelProps {
 }
 
 const PlantModel = ({ plant, position, onClick, isSelected }: PlantModelProps) => {
-  const meshRef = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3 + position[0]) * 0.05;
-      if (hovered || isSelected) {
-        meshRef.current.scale.lerp(new THREE.Vector3(1.1, 1.1, 1.1), 0.1);
-      } else {
-        meshRef.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.1);
-      }
-    }
-  });
-
   const plantColors: Record<string, string> = {
     'Tulsi (Holy Basil)': '#4a7c45',
     'Ashwagandha': '#6b8e6b',
@@ -36,85 +22,86 @@ const PlantModel = ({ plant, position, onClick, isSelected }: PlantModelProps) =
     'Neem': '#3a6c35',
     'Turmeric': '#c9a227',
     'Aloe Vera': '#7cb342',
+    'Garlic': '#8fb384',
+    'Amla Tree': '#4a7c45',
+    'Cannabis Plant': '#2d5a27',
+    'Hibiscus': '#e57373',
+    'Lupine': '#7986cb',
+    'Turmeric Plant': '#c9a227',
   };
 
   const color = plantColors[plant.name] || '#4a7c45';
 
   return (
-    <Float speed={1.5} rotationIntensity={0.1} floatIntensity={0.2}>
-      <group
-        ref={meshRef}
-        position={position}
-        onClick={onClick}
-        onPointerOver={() => setHovered(true)}
-        onPointerOut={() => setHovered(false)}
-      >
-        {/* Pot */}
-        <mesh position={[0, -0.15, 0]}>
-          <cylinderGeometry args={[0.2, 0.15, 0.3, 16]} />
-          <meshStandardMaterial color="#8B4513" roughness={0.8} />
-        </mesh>
-        
-        {/* Soil */}
-        <mesh position={[0, 0, 0]}>
-          <cylinderGeometry args={[0.18, 0.18, 0.05, 16]} />
-          <meshStandardMaterial color="#3d2817" roughness={1} />
-        </mesh>
+    <group
+      position={position}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+    >
+      {/* Pot */}
+      <mesh position={[0, -0.15, 0]}>
+        <cylinderGeometry args={[0.2, 0.15, 0.3, 16]} />
+        <meshStandardMaterial color="#8B4513" roughness={0.8} />
+      </mesh>
 
-        {/* Main stem */}
-        <mesh position={[0, 0.35, 0]}>
-          <cylinderGeometry args={[0.02, 0.025, 0.7, 8]} />
-          <meshStandardMaterial color="#2d5a27" />
-        </mesh>
+      {/* Soil */}
+      <mesh position={[0, 0, 0]}>
+        <cylinderGeometry args={[0.18, 0.18, 0.05, 16]} />
+        <meshStandardMaterial color="#3d2817" roughness={1} />
+      </mesh>
 
-        {/* Leaves cluster */}
-        {[...Array(8)].map((_, i) => {
-          const angle = (i * Math.PI * 2) / 8;
-          const height = 0.3 + (i % 3) * 0.15;
-          const radius = 0.15 + (i % 2) * 0.05;
-          return (
-            <mesh
-              key={i}
-              position={[
-                Math.sin(angle) * radius,
-                height,
-                Math.cos(angle) * radius,
-              ]}
-              rotation={[Math.PI / 4 + Math.random() * 0.2, angle, 0]}
-            >
-              <sphereGeometry args={[0.08 + Math.random() * 0.03, 8, 8]} />
-              <meshStandardMaterial 
-                color={color} 
-                flatShading 
-                emissive={isSelected || hovered ? color : '#000000'}
-                emissiveIntensity={isSelected || hovered ? 0.2 : 0}
-              />
-            </mesh>
-          );
-        })}
+      {/* Main stem */}
+      <mesh position={[0, 0.3, 0]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.6, 8]} />
+        <meshStandardMaterial color="#2d5a27" />
+      </mesh>
 
-        {/* Top/Flower */}
-        <mesh position={[0, 0.7, 0]}>
-          <icosahedronGeometry args={[0.08, 0]} />
-          <meshStandardMaterial 
-            color="#e6a832" 
-            metalness={0.4} 
-            roughness={0.5}
-            emissive={isSelected || hovered ? '#e6a832' : '#000000'}
-            emissiveIntensity={isSelected || hovered ? 0.3 : 0}
+      {/* Leaves cluster (Stylized) */}
+      {[...Array(6)].map((_, i) => {
+        const angle = (i * Math.PI * 2) / 6;
+        const height = 0.2 + (i % 3) * 0.15;
+        const radius = 0.12 + (i % 2) * 0.05;
+        return (
+          <mesh
+            key={i}
+            position={[
+              Math.sin(angle) * radius,
+              height,
+              Math.cos(angle) * radius,
+            ]}
+            rotation={[Math.PI / 4, angle, 0]}
+          >
+            <sphereGeometry args={[0.07, 8, 8]} />
+            <meshStandardMaterial
+              color={color}
+              flatShading
+            />
+          </mesh>
+        );
+      })}
+
+      {/* Top/Flower */}
+      <mesh position={[0, 0.6, 0]}>
+        <icosahedronGeometry args={[0.08, 0]} />
+        <meshStandardMaterial color="#e6a832" />
+      </mesh>
+
+      {/* Selection Glow */}
+      {isSelected && (
+        <mesh position={[0, -0.28, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.25, 0.3, 32]} />
+          <meshStandardMaterial
+            color="#e6a832"
+            emissive="#e6a832"
+            emissiveIntensity={2}
+            transparent
+            opacity={0.8}
           />
         </mesh>
-
-        {/* Hover label */}
-        {hovered && !isSelected && (
-          <Html position={[0, 1, 0]} center>
-            <div className="glass px-3 py-1 rounded-full whitespace-nowrap">
-              <span className="text-sm font-medium">{plant.name}</span>
-            </div>
-          </Html>
-        )}
-      </group>
-    </Float>
+      )}
+    </group>
   );
 };
 
@@ -129,7 +116,7 @@ const PlantDetailsPanel = ({ plant, onClose }: PlantDetailsPanelProps) => {
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
-      className="absolute top-4 right-4 w-80 max-h-[calc(100%-2rem)] overflow-auto glass rounded-2xl p-5 shadow-elevated"
+      className="absolute top-4 right-4 w-80 max-h-[calc(100%-2rem)] overflow-auto glass rounded-2xl p-5 shadow-elevated z-10"
     >
       <div className="flex items-start justify-between mb-4">
         <div>
@@ -206,7 +193,7 @@ export const VirtualGarden3D = ({ plants, className = '' }: VirtualGarden3DProps
 
   // Arrange plants in a circular pattern
   const getPlantPosition = (index: number, total: number): [number, number, number] => {
-    const radius = 2;
+    const radius = 2.5;
     const angle = (index * Math.PI * 2) / total;
     return [Math.sin(angle) * radius, 0, Math.cos(angle) * radius];
   };
@@ -223,22 +210,26 @@ export const VirtualGarden3D = ({ plants, className = '' }: VirtualGarden3DProps
       }>
         <Canvas
           shadows
-          camera={{ position: [0, 3, 5], fov: 45 }}
+          camera={{ position: [0, 5, 8], fov: 35 }}
         >
-          <ambientLight intensity={0.6} />
-          <directionalLight position={[10, 10, 5]} intensity={1} castShadow />
-          <pointLight position={[-5, 5, -5]} intensity={0.4} color="#ffd700" />
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[10, 10, 5]} intensity={1.2} castShadow />
+          <pointLight position={[-5, 5, -5]} intensity={0.5} color="#ffd700" />
 
           {/* Ground */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} receiveShadow>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.31, 0]} receiveShadow>
             <circleGeometry args={[5, 64]} />
-            <meshStandardMaterial color="#3d2817" roughness={0.95} />
+            <meshStandardMaterial color="#4a3b2a" roughness={0.9} />
           </mesh>
 
-          {/* Decorative ring */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.28, 0]}>
-            <ringGeometry args={[1.8, 2.2, 64]} />
-            <meshStandardMaterial color="#5a3d2a" roughness={0.9} />
+          {/* Decorative rings - Lighter Brown/Gold */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
+            <ringGeometry args={[2.4, 2.5, 64]} />
+            <meshStandardMaterial color="#6b5a4a" roughness={0.8} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]}>
+            <ringGeometry args={[2.6, 2.7, 64]} />
+            <meshStandardMaterial color="#8b7b6b" roughness={0.7} />
           </mesh>
 
           {/* Plants */}
@@ -252,31 +243,18 @@ export const VirtualGarden3D = ({ plants, className = '' }: VirtualGarden3DProps
             />
           ))}
 
-          <Environment preset="forest" background={false} />
-          <OrbitControls
-            enablePan={false}
-            enableZoom={true}
-            minDistance={3}
-            maxDistance={10}
-            minPolarAngle={Math.PI / 6}
-            maxPolarAngle={Math.PI / 2.2}
-            autoRotate={!selectedPlant}
-            autoRotateSpeed={0.3}
-          />
+          <Environment preset="forest" />
         </Canvas>
       </Suspense>
 
-      {/* Plant details panel */}
+      {/* Plant details panel - non-animated */}
       {selectedPlant && (
-        <PlantDetailsPanel plant={selectedPlant} onClose={() => setSelectedPlant(null)} />
+        <PlantDetailsPanel
+          key={selectedPlant.id}
+          plant={selectedPlant}
+          onClose={() => setSelectedPlant(null)}
+        />
       )}
-
-      {/* Instructions */}
-      <div className="absolute bottom-4 left-4 glass rounded-lg px-4 py-2">
-        <p className="text-xs text-muted-foreground">
-          Click a plant to view details • Drag to rotate • Scroll to zoom
-        </p>
-      </div>
     </div>
   );
 };

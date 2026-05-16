@@ -9,17 +9,8 @@ import { Button } from '@/components/ui/button';
 import { RealisticPlant } from './RealisticPlant';
 
 // Circular rotating platform for plants
-const RotatingPlatform = ({ children, speed = 0.15 }: { children: React.ReactNode; speed?: number }) => {
-  const groupRef = useRef<THREE.Group>(null);
-  
-  useFrame((state) => {
-    if (groupRef.current) {
-      // Smooth circular rotation with slight variation
-      groupRef.current.rotation.y += speed * 0.01 + Math.sin(state.clock.elapsedTime * 0.1) * 0.001;
-    }
-  });
-
-  return <group ref={groupRef}>{children}</group>;
+const RotatingPlatform = ({ children }: { children: React.ReactNode }) => {
+  return <group>{children}</group>;
 };
 
 // Natural ground with soft gradient
@@ -167,7 +158,7 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
   };
 
   const toggleSavePlant = (plantId: string) => {
-    setSavedPlants(prev => 
+    setSavedPlants(prev =>
       prev.includes(plantId) ? prev.filter(id => id !== plantId) : [...prev, plantId]
     );
   };
@@ -200,12 +191,12 @@ export const RealisticGarden = ({ plants, className = '' }: RealisticGardenProps
 
           <NaturalGround />
 
-          {/* Rotating platform with plants */}
-          <RotatingPlatform speed={0.12}>
+          {/* Static platform with plants */}
+          <RotatingPlatform>
             {plants.slice(0, 9).map((plant, index) => {
               const position = getPlantPosition(index, 9);
               const plantType = plantTypeMap[plant.name] || 'aloe';
-              
+
               return (
                 <group key={plant.id}>
                   <RealisticPlant

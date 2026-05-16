@@ -102,7 +102,17 @@ const Shop = () => {
                 <Card className="group overflow-hidden hover:shadow-elevated transition-all duration-300 h-full flex flex-col">
                   <Link to={`/product/${product.id}`} className="block">
                     <div className="relative aspect-square bg-muted overflow-hidden">
-                      <div className="absolute inset-0 bg-gradient-to-br from-muted to-muted-foreground/10 flex items-center justify-center">
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.nextElementSibling?.classList.remove('hidden');
+                        }}
+                      />
+                      <div className="hidden absolute inset-0 bg-gradient-to-br from-muted to-muted-foreground/10 flex items-center justify-center">
                         <Package className="w-12 h-12 text-muted-foreground/30" />
                       </div>
                       <div className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium capitalize ${categoryColors[product.category]}`}>
@@ -123,11 +133,10 @@ const Shop = () => {
                       {[...Array(5)].map((_, i) => (
                         <Star
                           key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < Math.floor(product.rating)
+                          className={`w-3.5 h-3.5 ${i < Math.floor(product.rating)
                               ? 'fill-gold text-gold'
                               : 'text-muted-foreground/30'
-                          }`}
+                            }`}
                         />
                       ))}
                       <span className="text-xs text-muted-foreground ml-1">({product.rating})</span>

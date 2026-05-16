@@ -58,9 +58,9 @@ const Index = () => {
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img 
-            src={heroImage} 
-            alt="Herbal Garden" 
+          <img
+            src={heroImage}
+            alt="Herbal Garden"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 gradient-hero" />
@@ -78,17 +78,17 @@ const Index = () => {
                 <Sparkles className="w-4 h-4" />
                 AI-Powered Sustainable Farming
               </span>
-              
+
               <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-primary-foreground mb-6 leading-tight">
                 Virtual Herbal Garden & Smart Cultivation Advisory
               </h1>
-              
+
               <p className="text-lg md:text-xl text-primary-foreground/80 mb-8 leading-relaxed max-w-2xl">
-                Discover the wisdom of AYUSH traditions through AI technology. 
-                Explore medicinal plants in 3D, identify species with your camera, 
+                Discover the wisdom of AYUSH traditions through AI technology.
+                Explore medicinal plants in 3D, identify species with your camera,
                 and receive personalized cultivation guidance for sustainable farming.
               </p>
-              
+
               <div className="flex flex-wrap gap-4">
                 <Link to="/garden">
                   <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
@@ -97,7 +97,7 @@ const Index = () => {
                   </Button>
                 </Link>
                 <Link to="/identify">
-                  <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                  <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                     <Camera className="w-5 h-5 mr-2" />
                     Identify Plant
                   </Button>
@@ -156,7 +156,7 @@ const Index = () => {
                 Empowering Farmers with Technology
               </h2>
               <p className="text-muted-foreground">
-                Our platform combines ancient AYUSH wisdom with modern AI to support 
+                Our platform combines ancient AYUSH wisdom with modern AI to support
                 sustainable agriculture and promote herbal medicine knowledge.
               </p>
             </motion.div>
@@ -196,53 +196,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 3D Garden Preview */}
-      <section className="py-20 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">
-                Explore Our Interactive 3D Garden
-              </h2>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                Immerse yourself in a virtual herbal garden featuring medicinal plants 
-                from all five AYUSH systems. Rotate, zoom, and click on plants to learn 
-                about their therapeutic properties and cultivation methods.
-              </p>
-              <ul className="space-y-3 mb-8">
-                {['Detailed 3D plant models', 'Scientific and common names', 'Medicinal properties', 'AYUSH classification'].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-sm">
-                    <div className="w-5 h-5 rounded-full bg-leaf/20 flex items-center justify-center">
-                      <Leaf className="w-3 h-3 text-leaf" />
-                    </div>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <Link to="/garden">
-                <Button>
-                  Enter Virtual Garden
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="h-[400px] lg:h-[500px] rounded-2xl overflow-hidden shadow-elevated"
-            >
-              <Garden3D />
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
       {/* AYUSH Systems */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -256,7 +209,7 @@ const Index = () => {
                 The AYUSH Tradition
               </h2>
               <p className="text-muted-foreground">
-                Discover the five traditional medicine systems that form the foundation 
+                Discover the five traditional medicine systems that form the foundation
                 of holistic healing in India.
               </p>
             </motion.div>
@@ -299,13 +252,13 @@ const Index = () => {
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary-foreground/5 rounded-full blur-3xl" />
             <div className="absolute bottom-0 left-0 w-48 h-48 bg-gold/10 rounded-full blur-2xl" />
-            
+
             <div className="relative z-10 max-w-2xl">
               <h2 className="font-display text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
                 Start Your Sustainable Farming Journey Today
               </h2>
               <p className="text-primary-foreground/80 mb-8 leading-relaxed">
-                Join thousands of farmers who are embracing traditional wisdom with modern technology. 
+                Join thousands of farmers who are embracing traditional wisdom with modern technology.
                 Get personalized cultivation advice, access to quality seeds, and expert guidance.
               </p>
               <div className="flex flex-wrap gap-4">
@@ -315,7 +268,7 @@ const Index = () => {
                   </Button>
                 </Link>
                 <Link to="/education">
-                  <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                  <Button size="lg" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90">
                     Learn More
                   </Button>
                 </Link>

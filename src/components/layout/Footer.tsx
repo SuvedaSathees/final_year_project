@@ -93,11 +93,11 @@ export const Footer = () => {
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-sm text-primary-foreground/70">
                 <MapPin className="w-4 h-4 flex-shrink-0" />
-                <span>AYUSH Bhawan, New Delhi, India</span>
+                <span>India</span>
               </li>
               <li className="flex items-center gap-2 text-sm text-primary-foreground/70">
                 <Phone className="w-4 h-4 flex-shrink-0" />
-                <span>+91 1800-XXX-XXXX</span>
+                <span>+91 987654123</span>
               </li>
               <li className="flex items-center gap-2 text-sm text-primary-foreground/70">
                 <Mail className="w-4 h-4 flex-shrink-0" />
@@ -110,7 +110,7 @@ export const Footer = () => {
         <div className="mt-12 pt-8 border-t border-primary-foreground/20">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-sm text-primary-foreground/60">
-              © 2024 AI Herbal Garden. All rights reserved.
+              © 2026 AI Herbal Garden. All rights reserved.
             </p>
             <p className="text-sm text-primary-foreground/60">
               An initiative supporting AYUSH Ministry, Government of India
